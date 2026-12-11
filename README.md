@@ -1,25 +1,27 @@
-# booknow
+# BookNow
 
-A Chennai-first bike and car ride marketplace prototype built with Next.js and Supabase.
+A Chennai-first bike and car marketplace software prototype built with Next.js 15, React 19 and Supabase.
 
-## Current status
-- [x] Initial Next.js app scaffold
-- [x] Responsive landing page
-- [x] Supabase browser-client helper
-- [ ] Configure local environment variables
-- [ ] Implement customer, owner and driver authentication
-- [ ] Build vehicle submission and admin review screens
-- [ ] Build a demo-only booking workflow
-- [ ] Add automated tests and deployment checks
+## Included
+- Email/password sign-up, sign-in, email confirmation callback and sign-out.
+- Cookie-backed Supabase SSR session refresh.
+- Customer dashboard with saved demo booking requests.
+- Vehicle-owner access requests and vehicle listing submission.
+- Admin review UI for owner requests and vehicle listings.
+- Marketplace view for approved and available listings.
+- Supabase Row Level Security on existing database tables.
 
-## Run locally
-1. Install Node.js 20 or later.
+## Local setup
+1. Use Node.js 20 or later.
 2. Copy .env.example to .env.local.
-3. Add your Supabase project URL and publishable/anon key to .env.local.
-4. Run npm install.
-5. Run npm run dev and open http://localhost:3000.
+3. Run npm install.
+4. Run npm run dev and open http://localhost:3000.
 
-Never put a Supabase service-role key in browser code or commit secrets to GitHub.
+Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in your local environment and hosting provider. The publishable key is intended for browser use. Never add a Supabase secret or service-role key to NEXT_PUBLIC variables or commit it to GitHub.
 
-## Safety and launch boundary
-This repository is a software-learning prototype. It does not dispatch real rides or establish that any driver, vehicle, permit, insurance, payment flow or operator is approved. Keep all booking interactions in test/demo mode. A real transport service requires adult oversight and independent legal, regulatory, insurance, safety and operational review before launch.
+The connected Supabase project already contains profiles, account_roles, vehicles and ride_requests tables with RLS policies. This build uses those tables and does not apply a new schema migration.
+
+## Launch boundary
+This is a functional software prototype, not an operational transport service. Saved booking requests are demo records only: the app does not dispatch drivers, assign vehicles, contact transport providers, verify permits or insurance, or collect payments. A real transport launch requires adult-operated legal, regulatory, insurance, safety and operational review.
+
+Admin approval screens require an admin role granted through a trusted project-owner process. Users cannot grant themselves admin access.
