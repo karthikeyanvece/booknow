@@ -14,6 +14,7 @@ export default function DashboardClient({ user }: { user: UserSummary }) {
   const [supabase] = useState(() => createClient());
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [vehicles, setVehicles] = useState<VehicleRow[]>([]);
+  const [adminVehicles, setAdminVehicles] = useState<VehicleRow[]>([]);
   const [marketplace, setMarketplace] = useState<VehicleRow[]>([]);
   const [rides, setRides] = useState<RideRow[]>([]);
   const [busy, setBusy] = useState(false);
@@ -31,18 +32,21 @@ export default function DashboardClient({ user }: { user: UserSummary }) {
   const pendingRoles = isAdmin ? roles.filter((item) => item.role === "owner" && item.status === "pending") : [];
 
   const refresh = useCallback(async () => {
-    const [roleResult, vehicleResult, marketResult, rideResult] = await Promise.all([
+    const [roleResult, vehicleResult, adminVehicleResult, marketResult, rideResult] = await Promise.all([
       supabase.from("account_roles").select("user_id,role,status,created_at").order("created_at", { ascending: false }),
       supabase.from("vehicles").select("id,owner_id,kind,make_model,verification_status,is_available,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("vehicles").select("id,owner_id,kind,make_model,verification_status,is_available,created_at").order("created_at", { ascending: false }),
       supabase.from("vehicles").select("id,owner_id,kind,make_model,verification_status,is_available,created_at").eq("verification_status", "approved").eq("is_available", true).order("created_at", { ascending: false }),
       supabase.from("ride_requests").select("id,vehicle_kind,pickup_text,destination_text,estimated_fare,status,created_at").eq("customer_id", user.id).order("created_at", { ascending: false }),
     ]);
     if (roleResult.error) throw roleResult.error;
     if (vehicleResult.error) throw vehicleResult.error;
+    if (adminVehicleResult.error) throw adminVehicleResult.error;
     if (marketResult.error) throw marketResult.error;
     if (rideResult.error) throw rideResult.error;
     setRoles((roleResult.data ?? []) as RoleRow[]);
     setVehicles((vehicleResult.data ?? []) as VehicleRow[]);
+    setAdminVehicles((adminVehicleResult.data ?? []) as VehicleRow[]);
     setMarketplace((marketResult.data ?? []) as VehicleRow[]);
     setRides((rideResult.data ?? []) as RideRow[]);
   }, [supabase, user.id]);
@@ -166,7 +170,7 @@ export default function DashboardClient({ user }: { user: UserSummary }) {
         <h3>Pending owner requests</h3>
         {pendingRoles.length === 0 ? <p className="muted">No pending owner requests.</p> : pendingRoles.map((item) => <div className="list-row" key={item.user_id}><span>{item.user_id}</span><button className="small-action" disabled={busy} onClick={() => approveOwner(item)}>Approve owner</button></div>)}
         <h3>Pending vehicle listings</h3>
-        {vehicles.filter((item) => item.verification_status === "pending").length === 0 ? <p className="muted">No pending vehicle listings visible in this queue.</p> : vehicles.filter((item) => item.verification_status === "pending").map((item) => <div className="list-row" key={item.id}><span>{item.make_model} · {item.kind}</span><button className="small-action" disabled={busy} onClick={() => approveVehicle(item)}>Approve listing</button></div>)}
+        {adminVehicles.filter((item) => item.verification_status === "pending").length === 0 ? <p className="muted">No pending vehicle listings visible in this queue.</p> : adminVehicles.filter((item) => item.verification_status === "pending").map((item) => <div className="list-row" key={item.id}><span>{item.make_model} · {item.kind}</span><button className="small-action" disabled={busy} onClick={() => approveVehicle(item)}>Approve listing</button></div>)}
         <p className="small-note">Admin access must be granted by the project owner through a trusted process. Users cannot grant themselves admin access.</p>
       </section>}
       <p className="safety-footer">BookNow is a software prototype. These records are for testing only. No transport is arranged, no driver is assigned, and no payments are collected.</p>
